@@ -1,15 +1,29 @@
 # -*- coding: utf-8 -*-
-from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple, Union
-
-import time
+from typing import Any, Dict, List, Optional, Set
 
 class IndexJsonKeyConfig(object):
+    index_all: bool
+    max_depth: int
+    alias: Optional[str]
+    json_keys: Dict[str, Dict[str, Any]]
+    keys_set: Set[str]
+
     def __init__(self, index_all: bool = ..., max_depth: int = ..., alias: Optional[str] = ...) -> None: ...
     def add_key(self, key_name: Any, key_type: Any, doc_value: Any = ..., alias: Optional[str] = ...) -> None: ...
     def to_json(self, json_value: Any) -> None: ...
     def from_json(self, json_value: Any) -> None: ...
 
 class IndexKeyConfig(object):
+    token_list: List[str]
+    case_sensitive: bool
+    index_type: Optional[str]
+    doc_value: bool
+    alias: Optional[str]
+    json_key_config: Optional[IndexJsonKeyConfig]
+    chn: Optional[bool]
+    embedding: Any
+    vector_index: Any
+
     def __init__(self, token_list: Optional[List[str]] = ..., case_sensitive: bool = ..., index_type: str = ..., doc_value: bool = ..., alias: Optional[str] = ..., json_key_config: Optional[IndexJsonKeyConfig] = ..., chinese: Optional[bool] = ..., embedding: Any = ..., vector_index: Any = ...) -> None: ...
     def set_json_key_config(self, json_key_config: IndexJsonKeyConfig) -> None: ...
     def get_json_key_config(self) -> Any: ...
@@ -17,15 +31,31 @@ class IndexKeyConfig(object):
     def from_json(self, json_value: Any) -> None: ...
 
 class IndexLineConfig(object):
+    token_list: List[str]
+    case_sensitive: bool
+    chn: Optional[bool]
     auto_key_detect: Optional[bool]
+    auto_key_count_limit: Optional[int]
     auto_text_keys: List[str]
+
     def __init__(self, token_list: Optional[List[str]] = ..., case_sensitive: bool = ..., include_keys: Optional[List[str]] = ..., exclude_keys: Optional[List[str]] = ..., chinese: Optional[bool] = ..., auto_key_detect: Optional[bool] = ..., auto_key_count_limit: Optional[int] = ..., auto_text_keys: Optional[List[str]] = ...) -> None: ...
     def to_json(self) -> Any: ...
     def from_json(self, json_value: Any) -> None: ...
 
 class IndexConfig(object):
+    ttl: int
+    all_keys_config: Optional[IndexKeyConfig]
+    line_config: Optional[IndexLineConfig]
+    key_config_list: Dict[str, IndexKeyConfig]
+    modify_time: int
+    log_reduce: Optional[bool]
+    log_reduce_black_list: Optional[List[str]]
+    log_reduce_white_list: Optional[List[str]]
+    docvalue_max_text_len: int
+    scan_index: Optional[bool]
     position_index: Optional[bool]
     default_phrase_query: Optional[bool]
+
     def __init__(self, ttl: int = ..., line_config: Optional[IndexLineConfig] = ..., key_config_list: Optional[Dict[str, Any]] = ..., all_keys_config: Optional[IndexKeyConfig] = ..., log_reduce: Optional[bool] = ..., scan_index: Optional[bool] = ..., position_index: Optional[bool] = ..., default_phrase_query: Optional[bool] = ...) -> None: ...
     def set_docvalue_max_text_len(self, max_len: Any) -> None: ...
     def set_log_reduce_black_list(self, black_list: Any) -> None: ...
