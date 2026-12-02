@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple, Union
-
-import time
-import copy
+from typing import List, Optional, Tuple
 
 class LogItem(object):
+    timestamp: int
+    time_nano_part: int
+    contents: List[Tuple[str, str]]
+
     def __init__(self, timestamp: Optional[int] = ..., contents: Optional[List[Tuple[str, str]]] = ..., time_nano_part: Optional[int] = ...) -> None: ...
     def push_back(self, key: str, value: str) -> None: ...
     def get_contents(self) -> List[Tuple[str, str]]: ...

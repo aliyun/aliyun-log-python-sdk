@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from .logresponse import LogResponse
 
@@ -12,7 +12,19 @@ class DeleteLogStoreResponse(LogResponse):
     def log_print(self) -> None: ...
 
 class GetLogStoreResponse(LogResponse):
+    logstore_name: str
+    ttl: int
+    shard_count: int
+    enable_tracking: bool
     enable_modify: bool
+    append_meta: bool
+    auto_split: bool
+    max_split_shard: int
+    preserve_storage: bool
+    encrypt_conf: Optional[Dict[str, Any]]
+    mode: Optional[str]
+    hot_ttl: int
+
     def __init__(self, resp: Dict[str, Any], header: Dict[str, Any]) -> None: ...
     def get_shard_count(self) -> int: ...
     def get_ttl(self) -> int: ...
