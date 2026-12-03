@@ -1,5 +1,11 @@
 # Release History
 
+## 0.9.56 (2026-12-02)
+
+**Fixing**
+
+- declare existing index configuration attributes in the type stubs so type checkers can resolve fields such as `scan_index`, `line_config`, `key_config_list`, and `index_type`.
+
 ## 0.9.55 (2026-11-26)
 
 **Fixing**

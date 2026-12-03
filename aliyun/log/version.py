@@ -1,4 +1,4 @@
-__version__ = '0.9.55'
+__version__ = '0.9.56'
 
 import sys
 OS_VERSION = str(sys.platform)
