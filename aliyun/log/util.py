@@ -88,6 +88,16 @@ class Util(object):
         return base64_encodestring(hashed).rstrip()
 
     @staticmethod
+    def hmac_sha256(content, key):
+        if isinstance(content, six.text_type):  # hmac.new accept 8-bit str
+            content = content.encode('utf-8')
+        if isinstance(key, six.text_type):  # hmac.new accept 8-bit str
+            key = key.encode('utf-8')
+
+        hashed = hmac.new(key, content, hashlib.sha256).digest()
+        return base64_encodestring(hashed).rstrip()
+
+    @staticmethod
     def canonicalized_log_headers(headers):
         content = ''
         for key in sorted(six.iterkeys(headers)):

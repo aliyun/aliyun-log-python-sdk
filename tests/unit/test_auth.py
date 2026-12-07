@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """Unit tests for AuthV4 signing and URI encoding."""
 
-from aliyun.log.auth import AuthV4
+from aliyun.log.auth import AuthV1, AuthV4
 from aliyun.log.credentials import StaticCredentialsProvider
+from aliyun.log.util import Util
 
 
 def test_v4_uri_encode_ascii():
@@ -79,3 +80,53 @@ def test_sign_post_with_extra_params():
     sig = auth._do_sign_request('POST', '/logstores/hello/a+*~bb/cc', params, _common_headers(), BODY, '20220808T032330Z')
     assert sig == ('SLS4-HMAC-SHA256 Credential=acsddda21dsd/20220808/cn-hangzhou/sls/aliyun_v4_request,'
                    'Signature=2c204068e961a8813a6bcf7ac422f7fa6e9bf9a5da493e0165dfe100854d18ff')
+
+
+def test_util_hmac_sha256():
+    expected = 'hNNf3Nv33R//Gxu++a0anEi7d5xbS5gapaPd/6eIxTk='
+    msg = ('GET\n\n\nMon, 3 Jan 2010 08:33:47 GMT\n'
+           'x-log-apiversion:0.6.0\nx-log-bodyrawsize:0\nx-log-signaturemethod:hmac-sha256\n/logstores')
+    assert Util.hmac_sha256(msg, 'mockAccessKeySecret') == expected
+    assert Util.hmac_sha256(msg.encode('utf-8'), b'mockAccessKeySecret') == expected
+
+
+def test_auth_v1_get_sha256(monkeypatch):
+    monkeypatch.setattr(AuthV1, '_getGMT', staticmethod(lambda: 'Mon, 3 Jan 2010 08:33:47 GMT'))
+    auth = AuthV1(StaticCredentialsProvider('mockAccessKeyID', 'mockAccessKeySecret'))
+    headers = {
+        'x-log-apiversion': '0.6.0',
+        'x-log-bodyrawsize': '0',
+    }
+    auth.sign_request('GET', '/logstores', {}, headers, None)
+    assert headers['x-log-signaturemethod'] == 'hmac-sha256'
+    assert headers['Authorization'] == 'LOG mockAccessKeyID:hNNf3Nv33R//Gxu++a0anEi7d5xbS5gapaPd/6eIxTk='
+
+
+def test_auth_v1_post_with_body_params_and_sts_sha256(monkeypatch):
+    import base64
+    import hashlib
+    import hmac
+
+    monkeypatch.setattr(AuthV1, '_getGMT', staticmethod(lambda: 'Mon, 3 Jan 2010 08:33:47 GMT'))
+    auth = AuthV1(StaticCredentialsProvider('test-ak', 'test-sk', 'test-sts-token'))
+    body = b'{"key":"value"}'
+    headers = {
+        'Content-Type': 'application/json',
+        'x-log-apiversion': '0.6.0',
+        'x-log-bodyrawsize': str(len(body)),
+    }
+    params = {'type': 'log', 'offset': '0'}
+    auth.sign_request('POST', '/logstores/demo/logs', params, headers, body)
+    assert headers['x-log-signaturemethod'] == 'hmac-sha256'
+    assert headers['x-acs-security-token'] == 'test-sts-token'
+    expected_md5 = hashlib.md5(body).hexdigest().upper()
+    sign_str = (
+        'POST\n{md5}\napplication/json\nMon, 3 Jan 2010 08:33:47 GMT\n'
+        'x-acs-security-token:test-sts-token\n'
+        'x-log-apiversion:0.6.0\n'
+        'x-log-bodyrawsize:{size}\n'
+        'x-log-signaturemethod:hmac-sha256\n'
+        '/logstores/demo/logs?offset=0&type=log'
+    ).format(md5=expected_md5, size=len(body))
+    expected_sig = base64.b64encode(hmac.new(b'test-sk', sign_str.encode('utf-8'), hashlib.sha256).digest()).decode('utf-8')
+    assert headers['Authorization'] == 'LOG test-ak:' + expected_sig
