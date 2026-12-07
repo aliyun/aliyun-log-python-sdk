@@ -65,7 +65,7 @@ class AuthV1(AuthBase):
         if credentials.get_security_token():
             headers['x-acs-security-token'] = credentials.get_security_token()
 
-        headers['x-log-signaturemethod'] = 'hmac-sha1'
+        headers['x-log-signaturemethod'] = 'hmac-sha256'
         headers['Date'] = self._getGMT()
 
         content_md5 = None
@@ -86,7 +86,7 @@ class AuthV1(AuthBase):
         content += headers['Date'] + '\n'
         content += Util.canonicalized_log_headers(headers)
         content += Util.canonicalized_resource(resource, params)
-        signature = Util.hmac_sha1(content, credentials.get_access_key_secret())
+        signature = Util.hmac_sha256(content, credentials.get_access_key_secret())
         headers['Authorization'] = 'LOG ' + credentials.get_access_key_id() + ':' + signature
         headers['x-log-date'] = headers['Date']  # bypass some proxy doesn't allow "Date" in header issue.
 

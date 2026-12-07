@@ -78,13 +78,13 @@ class Util(object):
         return hashlib.md5(content).hexdigest().upper()
 
     @staticmethod
-    def hmac_sha1(content, key):
+    def hmac_sha256(content, key):
         if isinstance(content, six.text_type):  # hmac.new accept 8-bit str
             content = content.encode('utf-8')
         if isinstance(key, six.text_type):  # hmac.new accept 8-bit str
             key = key.encode('utf-8')
 
-        hashed = hmac.new(key, content, hashlib.sha1).digest()
+        hashed = hmac.new(key, content, hashlib.sha256).digest()
         return base64_encodestring(hashed).rstrip()
 
     @staticmethod

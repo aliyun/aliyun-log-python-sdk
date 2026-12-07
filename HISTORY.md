@@ -1,5 +1,11 @@
 # Release History
 
+## 0.9.57 (2026-12-07)
+
+**Feature**
+
+- switch V1 request signature algorithm from `hmac-sha1` to `hmac-sha256`.
+
 ## 0.9.56 (2026-12-02)
 
 **Fixing**
