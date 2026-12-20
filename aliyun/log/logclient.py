@@ -85,7 +85,7 @@ from .metering_mode_response import GetLogStoreMeteringModeResponse, \
 from .multimodal_config_response import GetLogStoreMultimodalConfigurationResponse, \
     PutLogStoreMultimodalConfigurationResponse
 from .object_response import PutObjectResponse, GetObjectResponse
-from .util import require_python3, object_name_encode
+from .util import require_python3, object_name_encode, parse_timestamp
 
 logger = logging.getLogger(__name__)
 
@@ -852,6 +852,8 @@ class LogClient(object):
         # need to use extended method to get more when:
         # it's not select query, and size > default page size
         size, offset = int(size), int(offset)
+        # Keep relative time bounds fixed across pages and retries.
+        from_time, to_time = parse_timestamp(from_time), parse_timestamp(to_time)
         if not is_stats_query(query) and (size == -1 or size > MAX_GET_LOG_PAGING_SIZE):
             return query_more(
                 self.get_log,
@@ -873,8 +875,8 @@ class LogClient(object):
         ret = None
         for _c in xrange(DEFAULT_QUERY_RETRY_COUNT):
             headers = {}
-            params = {'from': parse_timestamp(from_time),
-                      'to': parse_timestamp(to_time),
+            params = {'from': from_time,
+                      'to': to_time,
                       'line': size,
                       'offset': offset,
                       'powerSql': power_sql,
@@ -993,6 +995,7 @@ class LogClient(object):
 
         :raise: LogException
         """
+        from_time, to_time = parse_timestamp(from_time), parse_timestamp(to_time)
         while True:
             response = self.get_log(project, logstore, from_time, to_time, topic=topic,
                                     query=query, reverse=reverse, offset=offset, size=100, power_sql=power_sql, accurate_query=accurate_query)
@@ -1050,6 +1053,7 @@ class LogClient(object):
 
                 :raise: LogException
                 """
+        from_time, to_time = parse_timestamp(from_time), parse_timestamp(to_time)
         while True:
             response = self.get_log(project, logstore, from_time, to_time, topic=topic,
                                     query=query, reverse=reverse, offset=offset, size=100, power_sql=power_sql,

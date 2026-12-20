@@ -70,6 +70,41 @@ def test_put_logs_rejects_raw_body_larger_than_30_mb(monkeypatch):
     assert "30 MB" in excinfo.value.get_error_message()
 
 
+@pytest.mark.parametrize("method", ["get_log", "get_log_all", "get_log_all_v2"])
+@responses.activate
+def test_relative_log_window_stays_fixed_across_pages(monkeypatch, method):
+    from datetime import datetime
+
+    import dateparser
+
+    # Advance the clock by a second after each HTTP request.
+    def parse_relative(text):
+        now = 1700000000 + len(responses.calls)
+        return datetime.fromtimestamp(now - {"1 hour ago": 3600, "now": 0}[text])
+
+    monkeypatch.setattr(dateparser, "parse", parse_relative)
+    for rows in ([{"__time__": "1699999999", "__source__": "src1"}], []):
+        mock_sls_response(
+            responses,
+            "POST",
+            r"https?://mock-proj\.cn-mock\.example\.com.*?/logstores/store-1/logs.*",
+            body={"meta": {"count": len(rows), "progress": "Complete"}, "data": rows},
+        )
+
+    client = make_client()
+    args = ("mock-proj", "store-1", "1 hour ago", "now")
+    if method == "get_log":
+        client.get_log(*args, size=-1)
+    else:
+        list(getattr(client, method)(*args))
+
+    pages = [json.loads(call.request.body) for call in responses.calls]
+    assert [(p["from"], p["to"], p["offset"]) for p in pages] == [
+        (1699996400, 1700000000, 0),
+        (1699996400, 1700000000, 1),
+    ]
+
+
 @responses.activate
 def test_get_logs_returns_parsed():
     """GET /logs response is parsed into a GetLogsResponse with logs."""
