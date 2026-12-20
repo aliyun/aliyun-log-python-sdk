@@ -194,10 +194,10 @@ class MyMagics(Magics):
         is_complete = True
         logs = []
         try:
-            for data in res:
-                if not data.is_completed():
+            for response in res:
+                if not response.is_completed():
                     is_complete = False
-                logs.extend(data.body)
+                logs.extend(response.body["data"])
         except Exception as ex:
             print(ex)
             return
